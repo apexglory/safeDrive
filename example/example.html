@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驾驶行为监测与AI分析系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f2027;
+            color: #fff;
+            line-height: 1.6;
+            padding: 10px;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            color: #aaa;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .left-panel {
+            flex: 3;
+            min-width: 300px;
+        }
+
+        .right-panel {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #4facfe;
+            display: flex;
+            align-items: center;
+        }
+
+        h2 i {
+            margin-right: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #aaa;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border 0.3s;
+            background-color: rgba(0, 0, 0, 0.3);
+            color: #fff;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #4facfe;
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background-color: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn:hover {
+            background-color: #00f2fe;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-stop {
+            background-color: #ff6b6b;
+        }
+
+        .btn-stop:hover {
+            background-color: #ff4757;
+        }
+
+        .btn:disabled {
+            background-color: #5a6268;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-toggle-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-toggle-group .btn {
+            padding: 10px 18px;
+        }
+
+        .btn-toggle-group .btn.active {
+            background-color: #4facfe;
+            color: #fff;
+        }
+
+        .sensor-data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .sensor-card {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .sensor-value {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            color: #00f2fe;
+        }
+
+        .sensor-label {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .sensor-unit {
+            font-size: 14px;
+            color: #4facfe;
+            margin-left: 5px;
+        }
+
+        .chart-container {
+            height: 200px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            padding: 0 10px;
+        }
+
+        .chart-bar {
+            width: 10px;
+            background: linear-gradient(to top, #4facfe, #00f2fe);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.1s;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status-recording {
+            background-color: rgba(79, 172, 254, 0.2);
+            color: #4facfe;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+
+        .status-processing {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .status-error {
+            background-color: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .status-connected {
+            background-color: rgba(81, 207, 102, 0.2);
+            color: #51cf66;
+            border: 1px solid rgba(81, 207, 102, 0.3);
+        }
+
+        .status-connecting {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .chat-area {
+            height: 300px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-message {
+            display: flex;
+            max-width: 80%;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.5;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .bot-message .message-content {
+            background-color: rgba(79, 172, 254, 0.2);
+            color: #e1f5fe;
+            border-bottom-left-radius: 2px;
+        }
+
+        .user-message .message-content {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .log-area {
+            height: 200px;
+            overflow-y: auto;
+            background-color: rgba(0, 0, 0, 0.3);
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+        }
+
+        .log-time {
+            color: #6a9955;
+        }
+
+        .log-info {
+            color: #9cdcfe;
+        }
+
+        .log-error {
+            color: #f44747;
+        }
+
+        .log-success {
+            color: #4ec9b0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sensor-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .driving-score {
+            text-align: center;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: conic-gradient(#51cf66 0deg, #ffd43b 0deg, #ff6b6b 0deg);
+            position: relative;
+        }
+
+        .score-circle-inner {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background-color: #203a43;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-label {
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .alert {
+            color: #ff6b6b;
+        }
+
+        .good {
+            color: #51cf66;
+        }
+
+        .warning {
+            color: #ffd43b;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                flex-direction: column;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .sensor-data-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-car"></i> 驾驶行为监测与AI分析系统</h1>
+            <p class="subtitle">通过手机传感器监测驾驶行为，AI大模型提供实时反馈与建议</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="left-panel">
+                <div class="section">
+                    <h2><i class="fas fa-satellite-dish"></i> 实时传感器数据</h2>
+                    <div class="sensor-data-grid" id="sensor-data-grid">
+                        <!-- 传感器数据将通过JS动态生成 -->
+                    </div>
+                    
+                    <div class="sensor-controls">
+                        <button id="start-sensor-btn" class="btn">
+                            <i class="fas fa-play-circle"></i> 启动传感器
+                        </button>
+                        <button id="stop-sensor-btn" class="btn btn-stop" disabled>
+                            <i class="fas fa-stop"></i> 停止传感器
+                        </button>
+                        <button id="send-sensor-data-btn" class="btn btn-secondary" disabled>
+                            <i class="fas fa-paper-plane"></i> 发送传感器数据给AI
+                        </button>
+                        <button id="reset-sensor-btn" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> 重置数据
+                        </button>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart" id="acceleration-chart">
+                            <!-- 加速度图表将通过JS动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div id="sensor-status" class="status status-error">
+                        <i class="fas fa-exclamation-triangle"></i> 传感器未激活
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2><i class="fas fa-exclamation-triangle"></i> 驾驶行为分析</h2>
+                    <div class="driving-score">
+                        <div class="score-circle" id="score-circle">
+                            <div class="score-circle-inner">
+                                <span id="driving-score-value">100</span>
+                            </div>
+                        </div>
+                        <div class="score-label">驾驶评分</div>
+                    </div>
+                    
+                    <div class="sensor-data-grid">
+                        <div class="sensor-card">
+                            <div class="sensor-label">急加速事件</div>
+                            <div class="sensor-value alert" id="hard-accel-count">0</div>
+                        </div>
+                        <div class="sensor-card">
+                            <div class="sensor-label">急刹车事件</div>
+                            <div class="sensor-value alert" id="hard-brake-count">0</div>
+                        </div>
+                        <div class="sensor-card">
+                            <div class="sensor-label">急转弯事件</div>
+                            <div class="sensor-value alert" id="hard-turn-count">0</div>
+                        </div>
+                        <div class="sensor-card">
+                            <div class="sensor-label">超速事件</div>
+                            <div class="sensor-value alert" id="speeding-count">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2><i class="fas fa-list"></i> 传感器日志</h2>
+                    <div class="log-area" id="sensor-log-area">
+                        <div class="log-entry"><span class="log-time">[系统]</span> <span class="log-info">传感器系统已初始化，请启动传感器开始监测。</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="section">
+                    <h2><i class="fas fa-key"></i> API配置</h2>
+                    <div class="input-group">
+                        <label for="app-id">APP ID</label>
+                        <input type="text" id="app-id" value="2432556109">
+                    </div>
+                    <div class="input-group">
+                        <label for="access-token">Access Token</label>
+                        <input type="password" id="access-token" value="hxDYEcfImEMeinDoVxeV_Wk67GRkwZyY">
+                    </div>
+                    <div class="input-group">
+                        <label for="resource-id">资源ID</label>
+                        <select id="resource-id">
+                            <option value="volc.bigasr.sauc.duration">小时版: volc.bigasr.sauc.duration</option>
+                            <option value="volc.bigasr.sauc.concurrent">并发版: volc.bigasr.sauc.concurrent</option>
+                            <option value="volc.service_type.10053">同声传译: volc.service_type.10053</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="connect-id">连接ID</label>
+                        <input type="text" id="connect-id" placeholder="自动生成UUID">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="api-mode">API模式</label>
+                        <select id="api-mode">
+                            <option value="conversation" selected>实时对话 (AI分析驾驶行为)</option>
+                            <option value="asr">语音识别 (纯文本分析)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="controls">
+                        <button id="connect-btn" class="btn btn-secondary">
+                            <i class="fas fa-plug"></i> 连接服务器
+                        </button>
+                        <button id="disconnect-btn" class="btn btn-secondary" disabled>
+                            <i class="fas fa-unplug"></i> 断开服务器
+                        </button>
+                    </div>
+                    
+                    <div id="api-status" class="status status-error">
+                        <i class="fas fa-exclamation-triangle"></i> API未连接
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2><i class="fas fa-comments"></i> AI驾驶教练反馈</h2>
+                    <div class="chat-area" id="chat-area">
+                        <div class="chat-message bot-message">
+                            <div class="message-content">您好！我是您的AI驾驶教练。启动传感器并连接API后，我可以分析您的驾驶行为并提供实时反馈。</div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="text-query">手动发送传感器数据</label>
+                        <textarea id="text-query" rows="3" placeholder="这里将显示传感器数据，您也可以手动编辑并发送给AI分析"></textarea>
+                    </div>
+                    
+                    <div class="controls">
+                        <button id="send-text-btn" class="btn" disabled>
+                            <i class="fas fa-paper-plane"></i> 发送数据给AI
+                        </button>
+                        <button id="simulate-ai-btn" class="btn btn-secondary">
+                            <i class="fas fa-magic"></i> 模拟AI分析
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2><i class="fas fa-list"></i> API日志</h2>
+                    <div class="log-area" id="api-log-area">
+                        <div class="log-entry"><span class="log-time">[系统]</span> <span class="log-info">API系统已初始化，请连接服务器。</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>驾驶行为监测与AI分析系统 | 基于手机传感器数据与火山引擎大模型API</p>
+        </footer>
+    </div>
+
+    <script>
+        // 驾驶行为分析系统
+        class DrivingBehaviorAnalyzer {
+            constructor() {
+                // 传感器状态
+                this.isSensorActive = false;
+                this.lastUpdate = 0;
+                
+                // 驾驶数据
+                this.data = {
+                    speed: 0,           // km/h
+                    acceleration: 0,    // m/s²
+                    lateralG: 0,        // 横向G值
+                    distance: 0,        // km
+                    maxSpeed: 0,
+                    maxAcceleration: 0,
+                    minAcceleration: 0,
+                    harshEvents: 0,
+                    
+                    // 事件计数
+                    hardAccelCount: 0,   // 急加速
+                    hardBrakeCount: 0,   // 急刹车
+                    hardTurnCount: 0,    // 急转弯
+                    speedingCount: 0,    // 超速
+                    
+                    // 历史数据
+                    accelerationHistory: [],
+                    speedHistory: [],
+                    
+                    // 驾驶评分
+                    drivingScore: 100
+                };
+                
+                // 阈值设置
+                this.thresholds = {
+                    hardAcceleration: 3.5,      // m/s²
+                    hardBraking: -4.5,          // m/s²
+                    hardTurn: 0.35,             // G
+                    speeding: 80,               // km/h
+                    speedForCity: 60            // km/h (城市道路)
+                };
+                
+                // 传感器数据
+                this.sensorData = {
+                    acceleration: { x: 0, y: 0, z: 0 },
+                    rotation: { alpha: 0, beta: 0, gamma: 0 },
+                    interval: 0
+                };
+                
+                // 初始化DOM元素
+                this.initElements();
+                this.initCharts();
+                this.updateDisplay();
+                
+                // 绑定事件
+                this.startSensorBtn.addEventListener('click', () => this.toggleSensors());
+                this.stopSensorBtn.addEventListener('click', () => this.stopSensors());
+                this.resetSensorBtn.addEventListener('click', () => this.resetData());
+                this.sendSensorDataBtn.addEventListener('click', () => this.sendSensorDataToAI());
+                this.sendTextBtn.addEventListener('click', () => this.sendTextToAI());
+                this.simulateAIBtn.addEventListener('click', () => this.simulateAIResponse());
+            }
+            
+            initElements() {
+                // 传感器控制元素
+                this.startSensorBtn = document.getElementById('start-sensor-btn');
+                this.stopSensorBtn = document.getElementById('stop-sensor-btn');
+                this.sendSensorDataBtn = document.getElementById('send-sensor-data-btn');
+                this.resetSensorBtn = document.getElementById('reset-sensor-btn');
+                this.sensorStatus = document.getElementById('sensor-status');
+                
+                // 传感器数据显示元素
+                this.sensorDataGrid = document.getElementById('sensor-data-grid');
+                
+                // 事件计数元素
+                this.hardAccelCountEl = document.getElementById('hard-accel-count');
+                this.hardBrakeCountEl = document.getElementById('hard-brake-count');
+                this.hardTurnCountEl = document.getElementById('hard-turn-count');
+                this.speedingCountEl = document.getElementById('speeding-count');
+                
+                // 驾驶评分元素
+                this.drivingScoreEl = document.getElementById('driving-score-value');
+                this.scoreCircle = document.getElementById('score-circle');
+                
+                // API相关元素
+                this.appIdEl = document.getElementById('app-id');
+                this.accessTokenEl = document.getElementById('access-token');
+                this.resourceIdEl = document.getElementById('resource-id');
+                this.connectIdEl = document.getElementById('connect-id');
+                this.apiModeEl = document.getElementById('api-mode');
+                this.connectBtn = document.getElementById('connect-btn');
+                this.disconnectBtn = document.getElementById('disconnect-btn');
+                this.apiStatus = document.getElementById('api-status');
+                this.textQueryEl = document.getElementById('text-query');
+                this.sendTextBtn = document.getElementById('send-text-btn');
+                this.simulateAIBtn = document.getElementById('simulate-ai-btn');
+                
+                // 聊天区域
+                this.chatArea = document.getElementById('chat-area');
+                
+                // 日志区域
+                this.sensorLogArea = document.getElementById('sensor-log-area');
+                this.apiLogArea = document.getElementById('api-log-area');
+                
+                // API连接状态
+                this.isAPIConnected = false;
+                this.websocket = null;
+                this.isSessionStarted = false;
+                this.currentSessionId = null;
+                
+                // 绑定API连接事件
+                this.connectBtn.addEventListener('click', () => this.connectWebSocket());
+                this.disconnectBtn.addEventListener('click', () => this.disconnectWebSocket());
+                
+                // 生成连接ID
+                this.connectIdEl.value = this.generateUUID();
+                
+                // 初始化传感器数据网格
+                this.initSensorDataGrid();
+            }
+            
+            initSensorDataGrid() {
+                const sensorData = [
+                    { id: 'speed', label: '当前速度', value: '0.0', unit: 'km/h' },
+                    { id: 'acceleration', label: '加速度', value: '0.00', unit: 'm/s²' },
+                    { id: 'lateral-g', label: '横向G值', value: '0.00', unit: 'G' },
+                    { id: 'distance', label: '行驶距离', value: '0.0', unit: 'km' },
+                    { id: 'max-speed', label: '最高速度', value: '0.0', unit: 'km/h' },
+                    { id: 'max-acceleration', label: '最大加速度', value: '0.00', unit: 'm/s²' },
+                    { id: 'orientation-x', label: 'X轴倾斜', value: '0.0', unit: '°' },
+                    { id: 'orientation-y', label: 'Y轴倾斜', value: '0.0', unit: '°' }
+                ];
+                
+                this.sensorDataGrid.innerHTML = '';
+                sensorData.forEach(sensor => {
+                    const sensorCard = document.createElement('div');
+                    sensorCard.className = 'sensor-card';
+                    sensorCard.innerHTML = `
+                        <div class="sensor-label">${sensor.label}</div>
+                        <div class="sensor-value" id="${sensor.id}">${sensor.value}<span class="sensor-unit">${sensor.unit}</span></div>
+                    `;
+                    this.sensorDataGrid.appendChild(sensorCard);
+                });
+                
+                // 保存传感器元素引用
+                this.speedEl = document.getElementById('speed');
+                this.accelerationEl = document.getElementById('acceleration');
+                this.lateralGEl = document.getElementById('lateral-g');
+                this.distanceEl = document.getElementById('distance');
+                this.maxSpeedEl = document.getElementById('max-speed');
+                this.maxAccelerationEl = document.getElementById('max-acceleration');
+                this.orientationXEl = document.getElementById('orientation-x');
+                this.orientationYEl = document.getElementById('orientation-y');
+            }
+            
+            initCharts() {
+                // 初始化加速度图表
+                this.accelerationChartEl = document.getElementById('acceleration-chart');
+                this.initAccelerationChart();
+            }
+            
+            initAccelerationChart() {
+                // 清空图表
+                this.accelerationChartEl.innerHTML = '';
+                
+                // 创建20个柱状图元素
+                for (let i = 0; i < 20; i++) {
+                    const bar = document.createElement('div');
+                    bar.className = 'chart-bar';
+                    bar.style.height = '10px';
+                    this.accelerationChartEl.appendChild(bar);
+                }
+                
+                this.accelerationBars = this.accelerationChartEl.querySelectorAll('.chart-bar');
+            }
+            
+            generateUUID() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+            
+            toggleSensors() {
+                if (this.isSensorActive) {
+                    this.stopSensors();
+                } else {
+                    this.startSensors();
+                }
+            }
+            
+            startSensors() {
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceOrientationEvent !== 'undefined') {
+                    // 监听设备运动事件
+                    window.addEventListener('devicemotion', (event) => this.handleMotion(event));
+                    window.addEventListener('deviceorientation', (event) => this.handleOrientation(event));
+                    
+                    this.isSensorActive = true;
+                    this.lastUpdate = Date.now();
+                    
+                    // 更新状态
+                    this.sensorStatus.className = 'status status-connected';
+                    this.sensorStatus.innerHTML = '<i class="fas fa-check-circle"></i> 传感器已激活，正在监测驾驶行为';
+                    this.sensorStatus.style.display = 'block';
+                    
+                    // 更新按钮
+                    this.startSensorBtn.disabled = true;
+                    this.stopSensorBtn.disabled = false;
+                    this.sendSensorDataBtn.disabled = !this.isAPIConnected;
+                    
+                    this.addSensorLog('传感器已启动，开始监测驾驶行为。', 'success');
+                    
+                    // 更新传感器数据显示
+                    this.updateSensorDataDisplay();
+                } else {
+                    this.addSensorLog('您的设备或浏览器不支持传感器API。', 'error');
+                    this.sensorStatus.className = 'status status-error';
+                    this.sensorStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 您的设备不支持传感器API';
+                    this.sensorStatus.style.display = 'block';
+                }
+            }
+            
+            stopSensors() {
+                window.removeEventListener('devicemotion', (event) => this.handleMotion(event));
+                window.removeEventListener('deviceorientation', (event) => this.handleOrientation(event));
+                
+                this.isSensorActive = false;
+                
+                // 更新状态
+                this.sensorStatus.className = 'status status-error';
+                this.sensorStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 传感器未激活';
+                this.sensorStatus.style.display = 'block';
+                
+                // 更新按钮
+                this.startSensorBtn.disabled = false;
+                this.stopSensorBtn.disabled = true;
+                
+                this.addSensorLog('传感器已停止。', 'info');
+            }
+            
+            handleMotion(event) {
+                const now = Date.now();
+                const interval = now - this.lastUpdate;
+                this.lastUpdate = now;
+                
+                // 获取加速度数据
+                const accel = event.accelerationIncludingGravity;
+                if (!accel) return;
+                
+                // 获取旋转数据
+                const rotation = event.rotationRate;
+                
+                // 保存传感器数据
+                this.sensorData = {
+                    acceleration: {
+                        x: accel.x || 0,
+                        y: accel.y || 0,
+                        z: accel.z || 0
+                    },
+                    rotation: rotation || { alpha: 0, beta: 0, gamma: 0 },
+                    interval: interval
+                };
+                
+                // 处理驾驶数据
+                this.processDrivingData();
+                
+                // 更新显示
+                this.updateDisplay();
+                
+                // 检测激烈驾驶行为
+                this.detectHarshEvents();
+                
+                // 更新图表
+                this.updateCharts();
+                
+                // 更新文本输入框
+                this.updateTextQuery();
+            }
+            
+            handleOrientation(event) {
+                // 保存方向数据
+                this.orientationData = {
+                    alpha: event.alpha || 0, // 绕Z轴旋转 (0-360)
+                    beta: event.beta || 0,   // 绕X轴旋转 (-180到180)
+                    gamma: event.gamma || 0  // 绕Y轴旋转 (-90到90)
+                };
+                
+                // 更新方向显示
+                if (this.orientationXEl) {
+                    this.orientationXEl.textContent = this.orientationData.beta.toFixed(1);
+                }
+                if (this.orientationYEl) {
+                    this.orientationYEl.textContent = this.orientationData.gamma.toFixed(1);
+                }
+            }
+            
+            processDrivingData() {
+                const dt = this.sensorData.interval / 1000; // 转换为秒
+                
+                // 计算总加速度（减去重力影响）
+                const totalAcceleration = Math.sqrt(
+                    Math.pow(this.sensorData.acceleration.x, 2) +
+                    Math.pow(this.sensorData.acceleration.y - 9.81, 2) +
+                    Math.pow(this.sensorData.acceleration.z, 2)
+                );
+                
+                // 计算纵向加速度（前进方向）
+                const longitudinalAcceleration = this.sensorData.acceleration.x;
+                
+                // 计算横向G值（转弯时的横向加速度）
+                const lateralG = Math.abs(this.sensorData.acceleration.y) / 9.81;
+                
+                // 更新加速度数据
+                this.data.acceleration = longitudinalAcceleration;
+                this.data.lateralG = lateralG;
+                
+                // 更新最大/最小加速度
+                if (longitudinalAcceleration > this.data.maxAcceleration) {
+                    this.data.maxAcceleration = longitudinalAcceleration;
+                }
+                if (longitudinalAcceleration < this.data.minAcceleration) {
+                    this.data.minAcceleration = longitudinalAcceleration;
+                }
+                
+                // 计算速度变化（积分加速度）
+                const speedChange = longitudinalAcceleration * dt;
+                
+                // 模拟速度计算（假设初始速度为0）
+                this.data.speed += speedChange * 3.6; // 转换为km/h
+                
+                // 确保速度不为负
+                if (this.data.speed < 0) this.data.speed = 0;
+                
+                // 更新最高速度
+                if (this.data.speed > this.data.maxSpeed) {
+                    this.data.maxSpeed = this.data.speed;
+                }
+                
+                // 计算行驶距离
+                const distanceChange = (this.data.speed / 3.6) * dt; // 转换为m/s然后计算距离
+                this.data.distance += distanceChange / 1000; // 转换为km
+                
+                // 保存历史数据
+                this.data.accelerationHistory.push(longitudinalAcceleration);
+                this.data.speedHistory.push(this.data.speed);
+                
+                // 保持历史数据长度
+                if (this.data.accelerationHistory.length > 50) {
+                    this.data.accelerationHistory.shift();
+                    this.data.speedHistory.shift();
+                }
+            }
+            
+            detectHarshEvents() {
+                // 检测急加速
+                if (this.data.acceleration > this.thresholds.hardAcceleration) {
+                    this.data.hardAccelCount++;
+                    this.data.harshEvents++;
+                    this.addSensorLog('检测到急加速！请平稳加速。', 'warning');
+                }
+                
+                // 检测急刹车
+                if (this.data.acceleration < this.thresholds.hardBraking) {
+                    this.data.hardBrakeCount++;
+                    this.data.harshEvents++;
+                    this.addSensorLog('检测到急刹车！请提前预判，平稳减速。', 'warning');
+                }
+                
+                // 检测急转弯
+                if (this.data.lateralG > this.thresholds.hardTurn) {
+                    this.data.hardTurnCount++;
+                    this.data.harshEvents++;
+                    this.addSensorLog('检测到急转弯！转弯时请减速。', 'warning');
+                }
+                
+                // 检测超速
+                if (this.data.speed > this.thresholds.speeding) {
+                    this.data.speedingCount++;
+                    this.addSensorLog(`检测到超速！当前速度 ${this.data.speed.toFixed(1)} km/h，请减速。`, 'warning');
+                }
+                
+                // 更新驾驶评分
+                this.updateDrivingScore();
+            }
+            
+            updateDrivingScore() {
+                // 基础分100分
+                let score = 100;
+                
+                // 扣分规则
+                score -= this.data.hardAccelCount * 2;   // 每次急加速扣2分
+                score -= this.data.hardBrakeCount * 3;   // 每次急刹车扣3分
+                score -= this.data.hardTurnCount * 2;    // 每次急转弯扣2分
+                score -= this.data.speedingCount * 5;    // 每次超速扣5分
+                
+                // 确保分数在0-100之间
+                score = Math.max(0, Math.min(100, score));
+                
+                this.data.drivingScore = Math.round(score);
+                this.updateScoreDisplay();
+            }
+            
+            updateScoreDisplay() {
+                // 更新分数显示
+                this.drivingScoreEl.textContent = this.data.drivingScore;
+                
+                // 根据分数更新圆环颜色
+                let color;
+                if (this.data.drivingScore >= 80) {
+                    color = '#51cf66'; // 绿色
+                } else if (this.data.drivingScore >= 60) {
+                    color = '#ffd43b'; // 黄色
+                } else {
+                    color = '#ff6b6b'; // 红色
+                }
+                
+                const degrees = this.data.drivingScore * 3.6; // 100分 = 360度
+                this.scoreCircle.style.background = `conic-gradient(${color} ${degrees}deg, rgba(255, 255, 255, 0.1) 0deg)`;
+            }
+            
+            updateDisplay() {
+                // 更新数据展示
+                this.speedEl.textContent = this.data.speed.toFixed(1);
+                this.accelerationEl.textContent = this.data.acceleration.toFixed(2);
+                this.lateralGEl.textContent = this.data.lateralG.toFixed(2);
+                this.distanceEl.textContent = this.data.distance.toFixed(1);
+                this.maxSpeedEl.textContent = this.data.maxSpeed.toFixed(1);
+                this.maxAccelerationEl.textContent = this.data.maxAcceleration.toFixed(2);
+                
+                // 更新事件计数
+                this.hardAccelCountEl.textContent = this.data.hardAccelCount;
+                this.hardBrakeCountEl.textContent = this.data.hardBrakeCount;
+                this.hardTurnCountEl.textContent = this.data.hardTurnCount;
+                this.speedingCountEl.textContent = this.data.speedingCount;
+                
+                // 根据数值设置颜色
+                this.setValueColor(this.speedEl, this.data.speed, this.thresholds.speeding, 0.8);
+                this.setValueColor(this.accelerationEl, this.data.acceleration, this.thresholds.hardAcceleration, 0);
+                this.setValueColor(this.lateralGEl, this.data.lateralG, this.thresholds.hardTurn, 0);
+            }
+            
+            setValueColor(element, value, threshold, compareFactor = 1) {
+                if (value > threshold * compareFactor) {
+                    element.className = 'sensor-value alert';
+                } else if (value > threshold * compareFactor * 0.7) {
+                    element.className = 'sensor-value warning';
+                } else {
+                    element.className = 'sensor-value';
+                }
+            }
+            
+            updateCharts() {
+                // 更新加速度图表
+                if (this.accelerationBars && this.data.accelerationHistory.length > 0) {
+                    const history = this.data.accelerationHistory;
+                    const maxAccel = Math.max(...history.map(Math.abs), 5); // 最大显示5 m/s²
+                    
+                    this.accelerationBars.forEach((bar, index) => {
+                        const historyIndex = Math.max(0, history.length - this.accelerationBars.length + index);
+                        if (historyIndex < history.length) {
+                            const accel = history[historyIndex];
+                            const height = Math.min(100, Math.abs(accel) / maxAccel * 100);
+                            bar.style.height = `${height}%`;
+                            
+                            // 设置颜色
+                            if (accel > this.thresholds.hardAcceleration) {
+                                bar.style.background = 'linear-gradient(to top, #ff6b6b, #ff8e8e)';
+                            } else if (accel < this.thresholds.hardBraking) {
+                                bar.style.background = 'linear-gradient(to top, #ff6b6b, #ff8e8e)';
+                            } else if (Math.abs(accel) > 2) {
+                                bar.style.background = 'linear-gradient(to top, #ffd43b, #ffd43b)';
+                            } else {
+                                bar.style.background = 'linear-gradient(to top, #4facfe, #00f2fe)';
+                            }
+                        }
+                    });
+                }
+            }
+            
+            updateTextQuery() {
+                // 更新文本输入框内容
+                const sensorText = `当前驾驶数据：
+速度: ${this.data.speed.toFixed(1)} km/h
+加速度: ${this.data.acceleration.toFixed(2)} m/s²
+横向G值: ${this.data.lateralG.toFixed(2)} G
+行驶距离: ${this.data.distance.toFixed(1)} km
+最高速度: ${this.data.maxSpeed.toFixed(1)} km/h
+急加速次数: ${this.data.hardAccelCount}
+急刹车次数: ${this.data.hardBrakeCount}
+急转弯次数: ${this.data.hardTurnCount}
+超速次数: ${this.data.speedingCount}
+驾驶评分: ${this.data.drivingScore}/100`;
+                
+                this.textQueryEl.value = sensorText;
+            }
+            
+            updateSensorDataDisplay() {
+                // 更新传感器数据显示
+                if (this.isSensorActive) {
+                    setTimeout(() => {
+                        if (this.isSensorActive) {
+                            this.updateDisplay();
+                            this.updateSensorDataDisplay();
+                        }
+                    }, 100);
+                }
+            }
+            
+            sendSensorDataToAI() {
+                if (!this.isAPIConnected) {
+                    this.addAPILog('API未连接，无法发送传感器数据。', 'error');
+                    return;
+                }
+                
+                // 使用文本输入框的内容发送给AI
+                this.sendTextToAI();
+            }
+            
+            sendTextToAI() {
+                if (!this.isAPIConnected) {
+                    this.addAPILog('API未连接，无法发送文本。', 'error');
+                    return;
+                }
+                
+                const text = this.textQueryEl.value.trim();
+                if (!text) {
+                    this.addAPILog('请输入要发送的文本内容。', 'error');
+                    return;
+                }
+                
+                // 在聊天框展示用户消息
+                this.appendChatMessage('user', text);
+                
+                // 发送到服务端
+                this.sendChatTextQuery(text);
+                
+                this.addAPILog('已发送传感器数据给AI分析。', 'success');
+            }
+            
+            simulateAIResponse() {
+                // 模拟AI响应
+                const responses = [
+                    "师傅，刚才起步有点猛啊，乘客容易晕车，下次慢点给油。",
+                    "转弯时减速不够，横向G值偏高，过弯前提前减速更安全。",
+                    "当前速度70km/h，路况好的时候也要注意限速，安全第一。",
+                    "刹车有点急，看到前方车辆刹车灯亮就提前减速，避免急刹。",
+                    "开得挺稳的，继续保持这个驾驶习惯！",
+                    "师傅，刚才连续两次急加速，乘客反映有点不舒服，平稳驾驶体验更好。",
+                    "注意跟车距离，刚才跟得有点近，保持安全距离更放心。",
+                    "城市道路建议控制在60km/h以下，您刚才有一段超速了。"
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                this.appendChatMessage('bot', randomResponse);
+                this.addAPILog('已模拟AI分析响应。', 'info');
+            }
+            
+            connectWebSocket() {
+                if (this.isAPIConnected) {
+                    this.addAPILog('WebSocket已经连接', 'info');
+                    return;
+                }
+                
+                const appId = this.appIdEl.value;
+                const accessToken = this.accessTokenEl.value;
+                
+                if (!appId || !accessToken) {
+                    this.addAPILog('请填写APP ID和Access Token', 'error');
+                    this.showAPIError('请填写APP ID和Access Token');
+                    return;
+                }
+                
+                const apiMode = this.apiModeEl.value;
+                let endpoint;
+                
+                if (apiMode === 'conversation') {
+                    endpoint = "wss://test.looka.fit/api/v3/realtime/dialogue"; // 使用代理的对话接口
+                } else {
+                    endpoint = "wss://test.looka.fit/api/v3/sauc/bigmodel"; // 使用代理的ASR接口
+                }
+                
+                const resourceId = this.resourceIdEl.value;
+                const connectId = this.connectIdEl.value;
+                
+                // 构造URL
+                const proxyUrl = new URL(endpoint);
+                proxyUrl.searchParams.append('app_id', appId);
+                
+                if (apiMode === 'conversation') {
+                    proxyUrl.searchParams.append('access_key', accessToken);
+                    proxyUrl.searchParams.append('access_token', accessToken);
+                    proxyUrl.searchParams.append('resource_id', 'volc.speech.dialog'); // 对话模式固定资源ID
+                    proxyUrl.searchParams.append('app_key', 'PlgvMymc7f3tQnJ6'); // 对话模式必须参数
+                } else {
+                    proxyUrl.searchParams.append('access_token', accessToken);
+                    proxyUrl.searchParams.append('resource_id', resourceId); // ASR模式使用下拉框选择的ID
+                }
+                
+                proxyUrl.searchParams.append('connect_id', connectId);
+                
+                try {
+                    // 显示连接状态
+                    this.apiStatus.className = 'status status-connecting';
+                    this.apiStatus.innerHTML = '<i class="fas fa-sync fa-spin"></i> 正在连接WebSocket...';
+                    this.apiStatus.style.display = 'block';
+                    
+                    this.addAPILog(`正在连接代理: ${proxyUrl.toString()}`, 'info');
+                    
+                    // 建立WebSocket连接
+                    this.websocket = new WebSocket(proxyUrl.toString());
+                    
+                    this.websocket.onopen = (event) => {
+                        this.isAPIConnected = true;
+                        this.connectBtn.disabled = true;
+                        this.disconnectBtn.disabled = false;
+                        this.sendTextBtn.disabled = false;
+                        this.sendSensorDataBtn.disabled = !this.isSensorActive;
+                        
+                        this.apiStatus.className = 'status status-connected';
+                        this.apiStatus.innerHTML = '<i class="fas fa-check-circle"></i> WebSocket连接已建立';
+                        this.apiStatus.style.display = 'block';
+                        
+                        this.addAPILog('WebSocket连接已建立', 'success');
+                        
+                        // 发送初始配置
+                        if (apiMode === 'conversation') {
+                            this.sendStartConnection();
+                        } else {
+                            this.sendInitialConfig();
+                        }
+                    };
+                    
+                    this.websocket.onmessage = (event) => {
+                        try {
+                            // 处理二进制数据
+                            if (event.data instanceof Blob) {
+                                const reader = new FileReader();
+                                reader.onload = (e) => {
+                                    const arrayBuffer = e.target.result;
+                                    this.processBinaryResponse(arrayBuffer);
+                                };
+                                reader.readAsArrayBuffer(event.data);
+                            } else {
+                                // 文本数据
+                                this.addAPILog(`收到文本消息: ${event.data}`, 'info');
+                            }
+                        } catch (error) {
+                            this.addAPILog(`处理消息时出错: ${error.message}`, 'error');
+                        }
+                    };
+                    
+                    this.websocket.onerror = (error) => {
+                        this.addAPILog(`WebSocket错误: ${error}`, 'error');
+                        this.showAPIError('WebSocket连接错误');
+                    };
+                    
+                    this.websocket.onclose = (event) => {
+                        this.isAPIConnected = false;
+                        this.isSessionStarted = false;
+                        this.currentSessionId = null;
+                        
+                        this.connectBtn.disabled = false;
+                        this.disconnectBtn.disabled = true;
+                        this.sendTextBtn.disabled = true;
+                        this.sendSensorDataBtn.disabled = true;
+                        
+                        this.apiStatus.className = 'status status-error';
+                        this.apiStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> WebSocket连接已断开';
+                        this.apiStatus.style.display = 'block';
+                        
+                        this.addAPILog(`WebSocket连接已关闭: ${event.code} - ${event.reason}`, 'info');
+                    };
+                    
+                } catch (error) {
+                    this.addAPILog(`连接WebSocket时出错: ${error.message}`, 'error');
+                    this.showAPIError(`连接失败: ${error.message}`);
+                    this.connectBtn.disabled = false;
+                    this.disconnectBtn.disabled = true;
+                }
+            }
+            
+            disconnectWebSocket() {
+                if (this.websocket) {
+                    this.websocket.close(1000, '用户手动断开');
+                }
+            }
+            
+            sendStartConnection() {
+                if (!this.websocket || !this.isAPIConnected) return;
+                
+                // 按官方文档使用 flags=0x4（仅携带 Event），不发送 sequence 字段，由服务端自动分配
+                const payload = JSON.stringify({});
+                const payloadBytes = new TextEncoder().encode(payload);
+                
+                // Structure: Header(4) + Event(4) + PayloadSize(4) + Payload
+                const buffer = new ArrayBuffer(4 + 4 + 4 + payloadBytes.length);
+                const view = new DataView(buffer);
+                
+                view.setUint8(0, 0x11);
+                view.setUint8(1, 0x14); // Message Type 1, Flags 4 (Has Event, no Sequence)
+                view.setUint8(2, 0x10);
+                view.setUint8(3, 0x00);
+                
+                let offset = 4;
+                view.setUint32(offset, 1, false); // Event ID 1 (StartConnection)
+                offset += 4;
+                
+                view.setUint32(offset, payloadBytes.length, false); // Payload Size
+                offset += 4;
+                
+                new Uint8Array(buffer, offset).set(payloadBytes);
+                
+                this.websocket.send(buffer);
+                this.addAPILog('发送 StartConnection', 'info');
+            }
+            
+            sendStartSession() {
+                if (!this.websocket || !this.isAPIConnected) return;
+                
+                this.isSessionStarted = false;
+                
+                const config = {
+                    asr: {
+                        extra: {
+                            enable_custom_vad: true,
+                            end_smooth_window_ms: 1500
+                        }
+                    },
+                    tts: {
+                        speaker: "zh_male_yunzhou_jupiter_bigtts",
+                        audio_config: {
+                            channel: 1,
+                            format: "pcm",
+                            sample_rate: 24000
+                        }
+                    },
+                    dialog: {
+                        bot_name: "AI驾驶教练",
+                        system_role: "你是一位经验丰富的驾驶教练，专门根据传感器数据提供驾驶行为反馈。你的反馈要简洁、友好，直接对司机说话，使用中文口语。重点关注的指标：急加速、急刹车、急转弯、超速。反馈格式示例：'师傅，刚才起步有点猛，乘客容易晕车，下次慢点给油。' 或者 '转弯时减速不够，过弯前提前减速更安全。' 或者 '当前速度有点快了，注意限速，安全第一。' 请根据提供的传感器数据给出针对性的驾驶建议。",
+                        speaking_style: "整体语气冷静克制但非常懂驾驶，像在旁边小声提醒的教练。习惯用 1-2 句完成一个观点，每句不超过 20 个字，整体回答控制在 30 个字以内。多用停顿感强的短句，适当使用反差和比喻，让结尾有一点'回味'的感觉。",
+                        extra: {
+                            input_mod: "audio",
+                            model: "O"
+                        }
+                    }
+                };
+                
+                const payload = JSON.stringify(config);
+                const payloadBytes = new TextEncoder().encode(payload);
+                
+                // Generate Session ID
+                const sessionId = this.generateUUID();
+                this.currentSessionId = sessionId;
+                const sessionIdBytes = new TextEncoder().encode(sessionId);
+                
+                // Structure: Header(4) + Event(4) + SessionIDSize(4) + SessionID + PayloadSize(4) + Payload
+                const buffer = new ArrayBuffer(4 + 4 + 4 + sessionIdBytes.length + 4 + payloadBytes.length);
+                const view = new DataView(buffer);
+                
+                view.setUint8(0, 0x11);
+                view.setUint8(1, 0x14); // Message Type 1, Flags 4 (Has Event, no Sequence)
+                view.setUint8(2, 0x10);
+                view.setUint8(3, 0x00);
+                
+                let offset = 4;
+                view.setUint32(offset, 100, false); // Event ID 100 (StartSession)
+                offset += 4;
+                
+                view.setUint32(offset, sessionIdBytes.length, false); // Session ID Size
+                offset += 4;
+                
+                new Uint8Array(buffer, offset).set(sessionIdBytes); // Session ID
+                offset += sessionIdBytes.length;
+                
+                view.setUint32(offset, payloadBytes.length, false); // Payload Size
+                offset += 4;
+                
+                new Uint8Array(buffer, offset).set(payloadBytes);
+                
+                this.websocket.send(buffer);
+                this.addAPILog(`发送 StartSession (SessionID: ${sessionId})`, 'info');
+            }
+            
+            sendChatTextQuery(text) {
+                if (!this.websocket || !this.isAPIConnected) {
+                    this.addAPILog('错误: WebSocket未连接，无法发送文本', 'error');
+                    return;
+                }
+                
+                if (!this.isSessionStarted || !this.currentSessionId) {
+                    this.addAPILog('错误: 会话未启动，无法发送文本', 'error');
+                    return;
+                }
+                
+                const content = (text || '').trim();
+                if (!content) {
+                    return;
+                }
+                
+                const payload = JSON.stringify({ content });
+                const payloadBytes = new TextEncoder().encode(payload);
+                const sessionIdBytes = new TextEncoder().encode(this.currentSessionId);
+                
+                // Header: Version(1)|HeaderSize(1)=0x11
+                // Message Type: Full Client Request(1)|Flags(Sequence + Event)=0x15
+                // Serialization: JSON(1)|Compression: none(0)=0x10
+                const buffer = new ArrayBuffer(4 + 4 + 4 + sessionIdBytes.length + 4 + payloadBytes.length);
+                const view = new DataView(buffer);
+                
+                view.setUint8(0, 0x11);
+                view.setUint8(1, 0x14); // Full Client Request + Event, no Sequence
+                view.setUint8(2, 0x10);
+                view.setUint8(3, 0x00);
+                
+                let offset = 4;
+                view.setUint32(offset, 501, false); // Event ID 501 (ChatTextQuery)
+                offset += 4;
+                
+                view.setUint32(offset, sessionIdBytes.length, false); // Session ID Size
+                offset += 4;
+                new Uint8Array(buffer, offset, sessionIdBytes.length).set(sessionIdBytes); // Session ID
+                offset += sessionIdBytes.length;
+                
+                view.setUint32(offset, payloadBytes.length, false); // Payload Size
+                offset += 4;
+                new Uint8Array(buffer, offset, payloadBytes.length).set(payloadBytes); // Payload
+                
+                this.websocket.send(buffer);
+                this.addAPILog(`发送 ChatTextQuery: ${content.substring(0, 50)}...`, 'info');
+            }
+            
+            sendInitialConfig() {
+                if (!this.websocket || !this.isAPIConnected) {
+                    this.addAPILog('错误: WebSocket未连接', 'error');
+                    return;
+                }
+                
+                const config = {
+                    user: {
+                        uid: "test_user",
+                        did: "browser",
+                        platform: "Web",
+                        sdk_version: "1.0.0",
+                        app_version: "1.0.0"
+                    },
+                    audio: {
+                        format: "pcm",
+                        codec: "raw",
+                        rate: 16000,
+                        bits: 16,
+                        channel: 1
+                    },
+                    request: {
+                        model_name: "bigmodel",
+                        enable_punc: true,
+                        enable_itn: true
+                    }
+                };
+                
+                // 构建Full Client Request
+                const payload = JSON.stringify(config);
+                const payloadBytes = new TextEncoder().encode(payload);
+                const payloadSize = payloadBytes.length;
+                
+                const header = new Uint8Array(4);
+                header[0] = 0x11;
+                header[1] = 0x10;
+                header[2] = 0x10;
+                header[3] = 0x00;
+                
+                const buffer = new ArrayBuffer(4 + 4 + payloadSize);
+                const view = new DataView(buffer);
+                
+                for (let i = 0; i < 4; i++) {
+                    view.setUint8(i, header[i]);
+                }
+                view.setUint32(4, payloadSize, false);
+                const payloadView = new Uint8Array(buffer, 8);
+                payloadView.set(payloadBytes);
+                
+                this.websocket.send(buffer);
+                this.addAPILog(`发送配置 (Full Client Request): ${payload}`, 'info');
+            }
+            
+            processBinaryResponse(arrayBuffer) {
+                try {
+                    const dataView = new DataView(arrayBuffer);
+                    const header = {
+                        protocolVersion: dataView.getUint8(0) >> 4,
+                        headerSize: (dataView.getUint8(0) & 0x0F) * 4,
+                        messageType: dataView.getUint8(1) >> 4,
+                        messageFlags: dataView.getUint8(1) & 0x0F,
+                        serializationMethod: dataView.getUint8(2) >> 4,
+                        compression: dataView.getUint8(2) & 0x0F
+                    };
+                    
+                    let offset = 4;
+                    let sequence = null;
+                    let eventId = null;
+                    let sessionId = null;
+                    
+                    // Handle Error Message (Type 0xF) specially
+                    if (header.messageType === 0x0F) {
+                        const errorCode = dataView.getUint32(offset, false);
+                        offset += 4;
+                        
+                        const payloadSize = dataView.getUint32(offset, false);
+                        offset += 4;
+                        
+                        const payloadBytes = new Uint8Array(arrayBuffer, offset, payloadSize);
+                        const errorMsg = new TextDecoder().decode(payloadBytes);
+                        
+                        this.showAPIError(`服务端返回错误 (Code: ${errorCode}): ${errorMsg}`);
+                        return;
+                    }
+                    
+                    // Parse Sequence (if flag & 0x01 is set)
+                    if (header.messageFlags & 0x01) {
+                        sequence = dataView.getUint32(offset, false);
+                        offset += 4;
+                    }
+                    
+                    // Parse Event ID (if flag & 0x04 is set)
+                    if (header.messageFlags & 0x04) {
+                        eventId = dataView.getUint32(offset, false);
+                        offset += 4;
+                    }
+                    
+                    // Parse Connect ID / Session ID based on Event ID
+                    if (eventId !== null) {
+                        // Connect Class Events - NO ID Field based on analysis
+                        const connectEvents = [1, 2, 50, 51, 52];
+                        if (connectEvents.includes(eventId)) {
+                            // Do nothing, no Connect ID field
+                        } else {
+                            // Assume Session Class for all other events - HAS Session ID Field
+                            const sessionIdSize = dataView.getUint32(offset, false);
+                            offset += 4;
+                            if (sessionIdSize > 0) {
+                                const sessionIdBytes = new Uint8Array(arrayBuffer, offset, sessionIdSize);
+                                sessionId = new TextDecoder().decode(sessionIdBytes);
+                                offset += sessionIdSize;
+                            }
+                        }
+                    }
+                    
+                    // Parse Payload Size
+                    const payloadSize = dataView.getUint32(offset, false);
+                    offset += 4;
+                    
+                    // Parse Payload
+                    let payload;
+                    if (payloadSize > 0) {
+                        const rawPayload = new Uint8Array(arrayBuffer, offset, payloadSize);
+                        if (header.serializationMethod === 0x01) { // JSON
+                            const payloadText = new TextDecoder().decode(rawPayload);
+                            try {
+                                payload = JSON.parse(payloadText);
+                            } catch (e) {
+                                this.addAPILog(`JSON解析失败: ${e.message}`, 'error');
+                                payload = payloadText; // Fallback
+                            }
+                        } else if (header.serializationMethod === 0x00) { // Raw (Audio)
+                            payload = rawPayload;
+                        } else {
+                            payload = rawPayload;
+                        }
+                    }
+                    
+                    // Handle Message Types
+                    if (header.messageType === 0x0B) { // Audio-only / ACK with audio
+                        // 忽略音频数据，因为我们只使用文本模式
+                    } else if (header.messageType === 0x09) { // Full Server Response
+                        if (eventId !== null) {
+                            this.handleServerEvent(eventId, payload);
+                        } else {
+                            // No Event ID, likely ASR result or other generic response
+                            if (payload && payload.text) {
+                                this.appendChatMessage('bot', payload.text);
+                                this.addAPILog(`识别结果: ${payload.text}`, 'success');
+                            } else if (payload && payload.result) {
+                                this.appendChatMessage('bot', JSON.stringify(payload.result));
+                            }
+                        }
+                    }
+                    
+                } catch (error) {
+                    this.addAPILog(`解析二进制响应时出错: ${error.message}`, 'error');
+                    console.error(error);
+                }
+            }
+            
+            handleServerEvent(eventId, payload) {
+                this.addAPILog(`收到事件 ID: ${eventId}`, 'info');
+                
+                switch (eventId) {
+                    case 50: // ConnectionStarted
+                        this.addAPILog('连接已建立 (ConnectionStarted)', 'success');
+                        this.sendStartSession(); // 自动开始会话
+                        break;
+                    case 150: // SessionStarted
+                        this.addAPILog(`会话已启动, Dialog ID: ${payload.dialog_id}`, 'success');
+                        this.isSessionStarted = true; // 允许发送文本
+                        break;
+                    case 152: // SessionFinished
+                        this.addAPILog('会话已结束 (SessionFinished)', 'info');
+                        this.isSessionStarted = false;
+                        this.currentSessionId = null;
+                        break;
+                    case 153: // SessionFailed
+                        this.addAPILog(`会话失败 (SessionFailed): ${payload && payload.error ? payload.error : ''}`, 'error');
+                        this.isSessionStarted = false;
+                        this.currentSessionId = null;
+                        break;
+                    case 550: // ChatResponse
+                        if (payload) {
+                            const content = Array.isArray(payload.content) ? payload.content.join('') : (payload.content || '');
+                            this.appendChatMessage('bot', content);
+                        }
+                        break;
+                    default:
+                        // 忽略其他事件
+                        break;
+                }
+            }
+            
+            appendChatMessage(role, text) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${role === 'user' ? 'user-message' : 'bot-message'}`;
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                contentDiv.textContent = text;
+                
+                messageDiv.appendChild(contentDiv);
+                this.chatArea.appendChild(messageDiv);
+                this.chatArea.scrollTop = this.chatArea.scrollHeight;
+                return contentDiv;
+            }
+            
+            addSensorLog(message, type = 'info') {
+                const now = new Date();
+                const timeString = now.toTimeString().split(' ')[0];
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.innerHTML = `<span class="log-time">[${timeString}]</span> <span class="log-${type}">${message}</span>`;
+                this.sensorLogArea.appendChild(logEntry);
+                this.sensorLogArea.scrollTop = this.sensorLogArea.scrollHeight;
+            }
+            
+            addAPILog(message, type = 'info') {
+                const now = new Date();
+                const timeString = now.toTimeString().split(' ')[0];
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.innerHTML = `<span class="log-time">[${timeString}]</span> <span class="log-${type}">${message}</span>`;
+                this.apiLogArea.appendChild(logEntry);
+                this.apiLogArea.scrollTop = this.apiLogArea.scrollHeight;
+            }
+            
+            showAPIError(message) {
+                this.apiStatus.className = 'status status-error';
+                this.apiStatus.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+                this.apiStatus.style.display = 'block';
+                this.addAPILog(`错误: ${message}`, 'error');
+            }
+            
+            resetData() {
+                // 重置所有数据
+                this.data = {
+                    speed: 0,
+                    acceleration: 0,
+                    lateralG: 0,
+                    distance: 0,
+                    maxSpeed: 0,
+                    maxAcceleration: 0,
+                    minAcceleration: 0,
+                    harshEvents: 0,
+                    hardAccelCount: 0,
+                    hardBrakeCount: 0,
+                    hardTurnCount: 0,
+                    speedingCount: 0,
+                    accelerationHistory: [],
+                    speedHistory: [],
+                    drivingScore: 100
+                };
+                
+                // 更新显示
+                this.updateDisplay();
+                this.updateScoreDisplay();
+                this.initAccelerationChart();
+                this.updateTextQuery();
+                
+                this.addSensorLog('所有数据已重置。', 'info');
+            }
+        }
+        
+        // 初始化系统
+        window.addEventListener('load', () => {
+            const analyzer = new DrivingBehaviorAnalyzer();
+            window.drivingAnalyzer = analyzer; // 暴露到全局以便调试
+        });
+    </script>
+</body>
+</html>
